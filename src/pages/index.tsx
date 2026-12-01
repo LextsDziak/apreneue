@@ -15,7 +15,7 @@ const Home: React.FC = () => {
     <Layout showLoading={true}>
       <Head>
         <title>APRENEUE</title>
-        <meta name="description" content="worldly-design" />
+        <meta name="description" content="worldly design" />
         <link rel="icon" href="/images/apreneue-favicon.png" />
       </Head>
 
@@ -41,7 +41,7 @@ const Home: React.FC = () => {
       <section className="p-4 py-8 border-t border-[#1A1A1A]">
         <p className="text-[8px] uppercase tracking-[0.15em] text-[#6A6A6A] mb-2">About</p>
         <p className="text-[9px] text-[#6A6A6A] max-w-md leading-relaxed">
-          worldly-design. Where cutting-edge technology meets refined aesthetics.
+          worldly design. Where cutting-edge technology meets refined aesthetics.
           Every piece synthesizes art and engineering into wearable innovation.
         </p>
       </section>
