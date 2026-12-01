@@ -16,7 +16,7 @@ const Shop: React.FC = () => {
     <Layout>
       <Head>
         <title>Shop — APRENEUE</title>
-        <meta name="description" content="Explore our worldly-design collection." />
+        <meta name="description" content="worldly-design" />
       </Head>
 
       <div className="min-h-screen bg-[#0A0A0A] text-[#E5E5E5]">
