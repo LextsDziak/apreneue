@@ -13,12 +13,10 @@ const description = [
   'Take your sunglass design to the next level. This is not a frame off a shelf — it is built around your face, tuned to your parameters, and no one else will have the same design.',
 ];
 
-// Left column, top to bottom. The last item is a temporary placeholder (currently the same still as the first).
+// Left column, top to bottom.
 const media: { type: 'image' | 'video'; src: string; alt: string }[] = [
-  { type: 'image', src: '/images/sunglasses-001-hero.jpg', alt: 'APRENEUE Sunglasses 001' },
   { type: 'image', src: '/images/sunglasses-001-photo-2.jpg', alt: 'APRENEUE Sunglasses 001, photo 2' },
   { type: 'video', src: '/videos/sunglasses-001-360.mp4', alt: 'Sunglasses 001, 360 view' },
-  { type: 'image', src: '/images/sunglasses-001-hero.jpg', alt: 'APRENEUE Sunglasses 001, placeholder' },
 ];
 
 const specs = [
