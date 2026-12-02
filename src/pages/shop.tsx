@@ -22,7 +22,7 @@ const Shop: React.FC = () => {
       <div className="min-h-screen bg-[#0A0A0A] text-[#E5E5E5]">
         {/* Page Title */}
         <section className="p-4 pt-8">
-          <p className="text-[8px] uppercase tracking-[0.15em] text-[#6A6A6A] mb-1">Shop</p>
+          <p className="text-muted-xs uppercase tracking-[0.15em] text-[#6A6A6A] mb-1">Shop</p>
           <h1 className="text-sm tracking-[0.05em] uppercase">Collection</h1>
         </section>
 
@@ -41,7 +41,7 @@ const Shop: React.FC = () => {
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 flex items-end p-2">
-                  <span className="text-[7px] uppercase tracking-widest text-[#4A4A4A]">
+                  <span className="text-muted-2xs uppercase tracking-widest text-[#4A4A4A]">
                     {product.name}
                   </span>
                 </div>

@@ -32,15 +32,15 @@ const Home: React.FC = () => {
         </video>
         <div className="absolute inset-0 bg-black/30" />
         <div className="absolute bottom-0 left-0 p-4 pb-8">
-          <p className="text-[8px] uppercase tracking-[0.15em] text-[#6A6A6A] mb-1">Spring 2025</p>
+          <p className="text-muted-xs uppercase tracking-[0.15em] text-[#6A6A6A] mb-1">Spring 2025</p>
           <h1 className="text-sm tracking-[0.05em] uppercase">Form From Function</h1>
         </div>
       </section>
 
       {/* Brand Statement */}
       <section className="p-4 py-8 border-t border-[#1A1A1A]">
-        <p className="text-[8px] uppercase tracking-[0.15em] text-[#6A6A6A] mb-2">About</p>
-        <p className="text-[9px] text-[#6A6A6A] max-w-md leading-relaxed">
+        <p className="text-muted-xs uppercase tracking-[0.15em] text-[#6A6A6A] mb-2">About</p>
+        <p className="text-muted-sm text-[#6A6A6A] max-w-md leading-relaxed">
           Minimalistic. Tech-forward. Premium. Where cutting-edge technology meets refined aesthetics.
           Every piece synthesizes art and engineering into wearable innovation.
         </p>
@@ -66,7 +66,7 @@ const Home: React.FC = () => {
                 <source src={product.src} type="video/mp4" />
               </video>
               <div className="absolute inset-0 flex items-end p-2">
-                <span className="text-[7px] uppercase tracking-widest text-[#4A4A4A]">
+                <span className="text-muted-2xs uppercase tracking-widest text-[#4A4A4A]">
                   {product.title}
                 </span>
               </div>
@@ -80,8 +80,8 @@ const Home: React.FC = () => {
 
       {/* Newsletter */}
       <section className="p-4 py-8 border-t border-[#1A1A1A]">
-        <p className="text-[8px] uppercase tracking-[0.15em] text-[#6A6A6A] mb-2">Newsletter</p>
-        <p className="text-[9px] text-[#6A6A6A] mb-3">
+        <p className="text-muted-xs uppercase tracking-[0.15em] text-[#6A6A6A] mb-2">Newsletter</p>
+        <p className="text-muted-sm text-[#6A6A6A] mb-3">
           Subscribe for updates.
         </p>
         <div className="flex gap-2 max-w-xs">
