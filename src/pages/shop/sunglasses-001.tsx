@@ -108,6 +108,24 @@ const Sunglasses001: React.FC = () => {
             </button>
           </div>
         </section>
+
+        {/* Gallery */}
+        <section className="grid grid-cols-1 gap-[1px] border-t border-[#1A1A1A] bg-[#1A1A1A]">
+          <video
+            src="/videos/sunglasses-001-360.mp4"
+            className="w-full h-auto block bg-[#0A0A0A]"
+            autoPlay
+            muted
+            loop
+            playsInline
+            aria-label="Sunglasses 001, 360 view"
+          />
+          <img
+            src="/images/sunglasses-001-photo-2.jpg"
+            alt="APRENEUE Sunglasses 001"
+            className="w-full h-auto block"
+          />
+        </section>
       </div>
     </Layout>
   );
