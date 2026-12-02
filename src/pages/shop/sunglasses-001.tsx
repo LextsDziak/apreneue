@@ -125,8 +125,8 @@ const Sunglasses001: React.FC = () => {
           </div>
 
           {/* Product panel: frosted glass, tinted by the centered media piece */}
-          <div className="min-w-0 md:sticky md:top-12 md:self-start p-3 md:p-4">
-            <div className="relative overflow-hidden rounded-2xl border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
+          <div className="min-w-0 md:sticky md:top-12 md:self-start">
+            <div className="relative overflow-hidden md:min-h-[calc(100vh-3rem)]">
               {/* Blurred backdrop of each piece; the centered one fades in */}
               <div aria-hidden className="absolute inset-0">
                 {media.map((m, i) => (
@@ -147,9 +147,9 @@ const Sunglasses001: React.FC = () => {
                   background: `linear-gradient(160deg, rgba(${tint}, 0.28) 0%, rgba(20, 20, 22, 0.62) 55%, rgba(10, 10, 10, 0.78) 100%)`,
                 }}
               />
-              <div aria-hidden className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10" />
+              <div aria-hidden className="absolute inset-0 ring-1 ring-inset ring-white/10" />
 
-              <div className="relative p-6 md:p-7 flex flex-col gap-4 md:max-h-[calc(100vh-3rem-2rem)] md:overflow-y-auto">
+              <div className="relative p-6 md:p-7 flex flex-col gap-4 md:max-h-[calc(100vh-3rem)] md:overflow-y-auto">
                 <div>
                   <p className="text-muted-xs uppercase tracking-[0.15em] text-white/50 mb-2">Eyewear / 001</p>
                   <h1 className="font-bold uppercase tracking-[0.15em] text-[20px] mb-2">Sunglasses 001</h1>
@@ -175,7 +175,7 @@ const Sunglasses001: React.FC = () => {
 
                 <div>
                   <p className="text-muted-xs uppercase tracking-[0.15em] text-white/50 mb-3">Variant</p>
-                  <div className="grid grid-cols-3 gap-[1px] bg-white/10 border border-white/10 rounded-lg overflow-hidden">
+                  <div className="grid grid-cols-3 gap-[1px] bg-white/10 border border-white/10 overflow-hidden">
                     {variants.map((v) => (
                       <button
                         key={v}
@@ -197,7 +197,7 @@ const Sunglasses001: React.FC = () => {
                 <button
                   type="button"
                   disabled
-                  className="w-full py-3 border border-white/15 rounded-lg bg-white/[0.03] text-muted-xs uppercase tracking-[0.2em] text-white/50 cursor-not-allowed"
+                  className="w-full py-3 border border-white/15 bg-white/[0.03] text-muted-xs uppercase tracking-[0.2em] text-white/50 cursor-not-allowed"
                 >
                   Coming Soon
                 </button>
