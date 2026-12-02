@@ -116,6 +116,24 @@ const Sunglasses001: React.FC = () => {
           </Link>
         </section>
 
+        {/* Mobile only: frosted glass title bar, pinned above the scrolling images */}
+        <div className="md:hidden sticky top-12 z-20 overflow-hidden border-y border-white/10">
+          <div
+            aria-hidden
+            className="absolute inset-0 backdrop-blur-2xl transition-[background] duration-1000 ease-out"
+            style={{
+              background: `linear-gradient(160deg, rgba(${tint}, 0.35) 0%, rgba(20, 20, 22, 0.6) 60%, rgba(10, 10, 10, 0.72) 100%)`,
+            }}
+          />
+          <div className="relative px-5 py-4 flex items-end justify-between gap-4">
+            <div>
+              <p className="text-muted-xs uppercase tracking-[0.15em] text-white/55 mb-1">Eyewear / 001</p>
+              <p className="font-bold uppercase tracking-[0.15em] text-[18px] leading-none">Sunglasses 001</p>
+            </div>
+            <p className="product-price !text-white/75 shrink-0">Price TBA</p>
+          </div>
+        </div>
+
         <section className="grid grid-cols-[minmax(0,1fr)] gap-[1px] md:grid-cols-[minmax(0,1fr)_460px] border-t border-[#1A1A1A]">
           {/* Media column: scrolls */}
           <div className="min-w-0 flex flex-col gap-[1px] bg-[#1A1A1A]">
@@ -150,7 +168,7 @@ const Sunglasses001: React.FC = () => {
               <div aria-hidden className="absolute inset-0 ring-1 ring-inset ring-white/10" />
 
               <div className="relative p-6 md:p-7 flex flex-col gap-4 md:max-h-[calc(100vh-3rem)] md:overflow-y-auto">
-                <div>
+                <div className="sr-only md:not-sr-only">
                   <p className="text-muted-xs uppercase tracking-[0.15em] text-white/50 mb-2">Eyewear / 001</p>
                   <h1 className="font-bold uppercase tracking-[0.15em] text-[20px] mb-2">Sunglasses 001</h1>
                   <p className="product-price !text-white/75">Price TBA</p>
