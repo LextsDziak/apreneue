@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/router';
 import Head from 'next/head';
 import Link from 'next/link';
 import Layout from '../../components/Layout';
@@ -23,36 +22,16 @@ const media: MediaItem[] = [
 
 
 type MediaItem = { type: 'image' | 'video'; src: string; alt: string };
-type Fx = 'enter' | 'focus' | 'none';
 
-// Scroll effects for the media column (preview with ?fx=enter | focus | none).
-// enter: each piece starts blurred and sharpens once as it scrolls into view.
-// focus: blur and slight parallax follow scroll position, crisp at screen center.
-const ScrollMedia: React.FC<{ item: MediaItem; fx: Fx }> = ({ item, fx }) => {
+// Scroll focus: the piece at screen center stays sharp; pieces above and below blur,
+// dim slightly, and drift with a light parallax.
+const ScrollMedia: React.FC<{ item: MediaItem }> = ({ item }) => {
   const ref = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
-  const [seen, setSeen] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || fx !== 'enter') return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setSeen(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.35 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [fx]);
-
   useEffect(() => {
     const el = ref.current;
     const inner = innerRef.current;
-    if (!el || !inner || fx !== 'focus') return;
+    if (!el || !inner) return;
     let raf = 0;
     const update = () => {
       raf = 0;
@@ -76,17 +55,7 @@ const ScrollMedia: React.FC<{ item: MediaItem; fx: Fx }> = ({ item, fx }) => {
       window.removeEventListener('resize', onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [fx]);
-
-  const enterStyle: React.CSSProperties =
-    fx === 'enter'
-      ? {
-          filter: seen ? 'blur(0px)' : 'blur(16px)',
-          transform: seen ? 'scale(1)' : 'scale(1.04)',
-          opacity: seen ? 1 : 0.55,
-          transition: 'filter 1.1s ease-out, transform 1.1s ease-out, opacity 1.1s ease-out',
-        }
-      : {};
+  }, []);
 
   const media =
     item.type === 'video' ? (
@@ -97,7 +66,7 @@ const ScrollMedia: React.FC<{ item: MediaItem; fx: Fx }> = ({ item, fx }) => {
 
   return (
     <div ref={ref} className="overflow-hidden bg-[#0A0A0A]">
-      <div ref={innerRef} style={{ ...enterStyle, willChange: fx === 'none' ? undefined : 'filter, transform' }}>
+      <div ref={innerRef} style={{ willChange: 'filter, transform' }}>
         {media}
       </div>
     </div>
@@ -113,8 +82,6 @@ const specs = [
 
 const Sunglasses001: React.FC = () => {
   const [selected, setSelected] = useState<string>(variants[0]);
-  const { query } = useRouter();
-  const fx: Fx = query.fx === 'focus' || query.fx === 'none' ? query.fx : 'enter';
 
   return (
     <Layout>
@@ -140,7 +107,7 @@ const Sunglasses001: React.FC = () => {
           {/* Media column: scrolls */}
           <div className="min-w-0 flex flex-col gap-[1px] bg-[#1A1A1A]">
             {media.map((m) => (
-              <ScrollMedia key={m.src + m.alt} item={m} fx={fx} />
+              <ScrollMedia key={m.src + m.alt} item={m} />
             ))}
           </div>
 
