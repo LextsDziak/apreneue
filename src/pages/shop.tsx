@@ -18,6 +18,8 @@ const shopVideos: ShopVideoItem[] = [
     id: 'jacket-001',
     src: '/videos/shop-vertical-1.mp4',
     aspectRatio: '9 / 16',
+    tag: 'JACKET 001',
+    href: '/shop/jacket-001',
   },
   {
     id: 'sunglasses-01',
@@ -30,6 +32,8 @@ const shopVideos: ShopVideoItem[] = [
     id: 'pants-001',
     src: '/videos/shop-vertical-2.mp4',
     aspectRatio: '9 / 16',
+    tag: 'PANTS 001',
+    href: '/shop/pants-001',
   },
 ];
 
@@ -56,7 +60,7 @@ const ShopVideo: React.FC<ShopVideoItem> = ({ src, aspectRatio, tag, href }) => 
         className="absolute inset-0 z-10 flex items-center justify-center"
         aria-label={tag}
       >
-        <span className="font-bold uppercase tracking-[0.15em] text-[20px] text-[#E5E5E5] transition-colors hover:text-white">
+        <span className="font-bold uppercase tracking-[0.15em] text-[20px] text-[#E5E5E5] [text-shadow:0_2px_6px_rgba(0,0,0,0.2)] transition-colors hover:text-white">
           {tag}
         </span>
       </Link>
