@@ -18,8 +18,6 @@ const shopVideos: ShopVideoItem[] = [
     id: 'jacket-001',
     src: '/videos/shop-vertical-1.mp4',
     aspectRatio: '9 / 16',
-    tag: 'JACKET 001',
-    href: '/shop/jacket-001',
   },
   {
     id: 'sunglasses-01',
@@ -32,8 +30,6 @@ const shopVideos: ShopVideoItem[] = [
     id: 'pants-001',
     src: '/videos/shop-vertical-2.mp4',
     aspectRatio: '9 / 16',
-    tag: 'PANTS 001',
-    href: '/shop/pants-001',
   },
 ];
 
