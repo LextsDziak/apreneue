@@ -11,12 +11,12 @@
   --text-gray: #8A8A8A;
   --white: #E5E5E5;
 
-  /* Mid-gray text only (#4A4A4A, #6A6A6A, #8A8A8A, #C0C0C0). +1px from the previous scale. */
-  --fs-muted-2xs: 8px; /* was 7px: image overlays */
-  --fs-muted-xs: 9px; /* was 8px: eyebrows, captions, footer meta */
-  --fs-muted-sm: 10px; /* was 9px: secondary copy, nav, prices */
-  --fs-muted-base: 15px; /* was 14px: methodology body */
-  --fs-muted-md: 17px; /* was 16px: methodology body, md and up */
+  /* Mid-gray text only (#4A4A4A, #6A6A6A, #8A8A8A, #C0C0C0). */
+  --fs-muted-2xs: 23px;
+  --fs-muted-xs: 23px;
+  --fs-muted-sm: 23px;
+  --fs-muted-base: 23px;
+  --fs-muted-md: 23px;
 }
 
 .text-muted-2xs { font-size: var(--fs-muted-2xs); }
