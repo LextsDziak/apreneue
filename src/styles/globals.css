@@ -10,6 +10,22 @@
   --light-gray: #6A6A6A;
   --text-gray: #8A8A8A;
   --white: #E5E5E5;
+
+  /* Mid-gray text (#4A4A4A, #6A6A6A, #8A8A8A, #C0C0C0). */
+  --fs-muted-2xs: 15px;
+  --fs-muted-xs: 15px;
+  --fs-muted-sm: 15px;
+  --fs-muted-base: 15px;
+  --fs-muted-md: 15px;
+}
+
+.text-muted-2xs { font-size: var(--fs-muted-2xs); }
+.text-muted-xs { font-size: var(--fs-muted-xs); }
+.text-muted-sm { font-size: var(--fs-muted-sm); }
+.text-muted-base { font-size: var(--fs-muted-base); }
+
+@media (min-width: 768px) {
+  .md\:text-muted-md { font-size: var(--fs-muted-md); }
 }
 
 * {
@@ -83,7 +99,7 @@ a {
 }
 
 .product-price {
-  font-size: 9px;
+  font-size: var(--fs-muted-sm);
   color: var(--text-gray);
 }
 
@@ -121,14 +137,14 @@ a {
   background-color: var(--dark-gray);
   color: var(--text-gray);
   padding: 6px 16px;
-  font-size: 8px;
+  font-size: var(--fs-muted-xs);
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
 
 /* Footer */
 .footer-link {
-  font-size: 9px;
+  font-size: var(--fs-muted-sm);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-gray);
@@ -169,7 +185,7 @@ a {
 
 /* Category header */
 .category-header {
-  font-size: 9px;
+  font-size: var(--fs-muted-sm);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   padding: 12px 16px;
@@ -181,4 +197,21 @@ a {
 .divider {
   height: 1px;
   background-color: var(--dark-gray);
+}
+
+/* Homepage featured tiles only. Shop tiles keep the shared scale. */
+.home-featured .text-muted-2xs,
+.home-featured .product-title {
+  font-size: 10px;
+}
+
+/* View All stays at its previous 23px size. */
+.category-header > .nav-link {
+  font-size: 23px;
+}
+
+/* Newsletter field and button text. Colors stay on their existing rules. */
+.newsletter input,
+.newsletter .btn {
+  font-size: 15px;
 }
