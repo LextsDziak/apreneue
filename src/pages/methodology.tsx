@@ -13,10 +13,10 @@ const Methodology: React.FC = () => {
 
       <div className="min-h-screen bg-[#0A0A0A] text-[#E5E5E5]">
         {/* Navigation */}
-        <nav className="site-header fixed top-0 left-0 right-0 z-50 border-b border-[#003580]">
+        <nav className="fixed top-0 left-0 right-0 z-50 bg-[#0A0A0A]/90 backdrop-blur-sm border-b border-[#1A1A1A]">
           <div className="flex items-center justify-between px-4 py-3">
             <Link href="/" className="flex items-center gap-3">
-              <span className="site-header-wordmark tracking-[0.15em] uppercase">Apreneue</span>
+              <span className="text-[9px] tracking-[0.15em] uppercase">Apreneue</span>
             </Link>
             <div className="flex items-center gap-5">
               <Link href="/" className="nav-link">Home</Link>

@@ -61,7 +61,7 @@ a {
 
 /* Navigation */
 .nav-link {
-  font-size: var(--fs-muted-sm);
+  font-size: 9px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-gray);
@@ -197,21 +197,6 @@ a {
 .divider {
   height: 1px;
   background-color: var(--dark-gray);
-}
-
-/* Cobalt top bar. Text is near-white so it reads on #0047AB. */
-.site-header {
-  background-color: #0047AB;
-}
-
-.site-header .nav-link,
-.site-header .site-header-wordmark {
-  font-size: 15px;
-  color: #E5E5E5;
-}
-
-.site-header .nav-link:hover {
-  color: #FFFFFF;
 }
 
 /* Homepage featured tiles only. Shop tiles keep the shared scale. */

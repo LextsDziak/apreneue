@@ -1,12 +1,26 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 
 const Navigation: React.FC = () => {
+  const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   return (
-    <nav className="site-header fixed top-0 left-0 right-0 z-50 border-b border-[#003580]">
+    <nav
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b border-[#1A1A1A] ${
+        isScrolled ? 'bg-[#0A0A0A]/90 backdrop-blur-sm' : 'bg-[#0A0A0A]/90 backdrop-blur-sm'
+      }`}
+    >
       <div className="flex items-center justify-between px-4 py-3">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2">
@@ -19,7 +33,7 @@ const Navigation: React.FC = () => {
               priority
             />
           </div>
-          <span className="site-header-wordmark tracking-[0.15em] uppercase">Apreneue</span>
+          <span className="text-[9px] tracking-[0.15em] uppercase">Apreneue</span>
         </Link>
 
         {/* Desktop Navigation */}
@@ -66,8 +80,8 @@ const Navigation: React.FC = () => {
 
       {/* Mobile Menu */}
       <div
-        className={`md:hidden bg-[#0047AB] transition-all duration-300 overflow-hidden ${
-          isMobileMenuOpen ? 'max-h-64 border-t border-[#003580]' : 'max-h-0'
+        className={`md:hidden bg-[#0A0A0A] transition-all duration-300 overflow-hidden ${
+          isMobileMenuOpen ? 'max-h-64 border-t border-[#1A1A1A]' : 'max-h-0'
         }`}
       >
         <div className="px-4 py-4 space-y-3">
