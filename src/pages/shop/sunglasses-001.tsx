@@ -8,16 +8,16 @@ import Layout from '../../components/Layout';
 const variants = ['Variant A', 'Variant B', 'Variant C'];
 
 const description = [
-  'SUNGLASSES 001 is a concept piece. An object where art and engineering meet.',
-  'The frame is grown, not drawn. Metal 3D printed in stainless steel and topology-optimized into an organic lattice, it keeps only the material the structure needs.',
-  'Unusual technical nylons carry the softer details, setting the cold precision of printed metal against something lighter and more tactile.',
-  'Minimal in form. Uncompromising in construction. A first study in what eyewear becomes when the rules are rewritten.',
+  'SUNGLASSES 001 is a concept piece. Fully custom, where art and engineering meet.',
+  'Each frame is 3D printed in titanium and topology-optimized, so the structure keeps only the material it needs and takes the organic form of the forces moving through it.',
+  'You set the density. Choose how dense or how thin the topology optimization runs, from a heavy, solid lattice to a frame pared back to its lightest possible form.',
+  'No two pairs are the same. Every frame is unique to its own optimization, generated for one wearer.',
 ];
 
 const specs = [
-  ['Frame', 'Metal 3D printed, stainless steel'],
-  ['Structure', 'Topology-optimized lattice'],
-  ['Details', 'Technical nylon'],
+  ['Frame', '3D printed titanium'],
+  ['Structure', 'Topology-optimized, unique per pair'],
+  ['Density', 'Chosen by the wearer'],
   ['Status', 'Concept piece'],
 ];
 
@@ -30,7 +30,7 @@ const Sunglasses001: React.FC = () => {
         <title>Sunglasses 001 — APRENEUE</title>
         <meta
           name="description"
-          content="SUNGLASSES 001. A concept piece in metal 3D printed stainless steel and technical nylon."
+          content="SUNGLASSES 001. A fully custom concept piece, 3D printed in titanium and topology-optimized for each wearer."
         />
       </Head>
 
