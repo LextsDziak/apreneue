@@ -1,10 +1,19 @@
 import React from 'react';
 import Head from 'next/head';
+import Link from 'next/link';
 import Layout from '../components/Layout';
 
 // Single row on desktop: Jacket 001, Sunglasses 01 edit, Pants 001.
 // Each keeps its native aspect ratio; heights match so the row fits one screen.
-const shopVideos = [
+type ShopVideoItem = {
+  id: string;
+  src: string;
+  aspectRatio: string;
+  tag?: string;
+  href?: string;
+};
+
+const shopVideos: ShopVideoItem[] = [
   {
     id: 'jacket-001',
     src: '/videos/shop-vertical-1.mp4',
@@ -14,6 +23,8 @@ const shopVideos = [
     id: 'sunglasses-01',
     src: '/videos/shop-hero-horizontal.mp4',
     aspectRatio: '16 / 9',
+    tag: 'SUNGLASSES 001',
+    href: '/shop/sunglasses-001',
   },
   {
     id: 'pants-001',
@@ -25,9 +36,9 @@ const shopVideos = [
 // Sum of width/height ratios in the row: 9/16 + 16/9 + 9/16.
 const ROW_RATIO = 2.9028;
 
-const ShopVideo: React.FC<(typeof shopVideos)[number]> = ({ src, aspectRatio }) => (
+const ShopVideo: React.FC<ShopVideoItem> = ({ src, aspectRatio, tag, href }) => (
   <div
-    className="w-full shrink-0 overflow-hidden bg-[#1A1A1A] md:h-[var(--shop-row-h)] md:w-auto"
+    className="relative w-full shrink-0 overflow-hidden bg-[#1A1A1A] md:h-[var(--shop-row-h)] md:w-auto"
     style={{ aspectRatio }}
   >
     <video
@@ -39,6 +50,17 @@ const ShopVideo: React.FC<(typeof shopVideos)[number]> = ({ src, aspectRatio }) 
       src={src}
       className="h-full w-full object-cover"
     />
+    {tag && href && (
+      <Link
+        href={href}
+        className="absolute inset-0 z-10 flex items-center justify-center"
+        aria-label={tag}
+      >
+        <span className="font-bold uppercase tracking-[0.15em] text-[15px] text-[#E5E5E5] transition-colors hover:text-white">
+          {tag}
+        </span>
+      </Link>
+    )}
   </div>
 );
 
