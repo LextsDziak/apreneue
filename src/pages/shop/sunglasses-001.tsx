@@ -10,6 +10,7 @@ const variants = ['Variant A', 'Variant B', 'Variant C'];
 const description = [
   'Each pair is unique because of its topology optimization. The wearer sets the density parameters, and that choice gives every pair its own look.',
   'Topology optimization is a design process that removes material from everywhere it is not needed. What remains is only what carries the load. The result is the organic lattice form of the frame.',
+  'Take your sunglass design to the next level. This is not a frame off a shelf — it is built around your face, tuned to your parameters, and no one else will have the same design.',
 ];
 
 const specs = [
