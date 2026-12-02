@@ -13,6 +13,14 @@ const description = [
   'Take your sunglass design to the next level. This is not a frame off a shelf — it is built around your face, tuned to your parameters, and no one else will have the same design.',
 ];
 
+// Left column, top to bottom. The last item is a temporary placeholder (currently the same still as the first).
+const media: { type: 'image' | 'video'; src: string; alt: string }[] = [
+  { type: 'image', src: '/images/sunglasses-001-hero.jpg', alt: 'APRENEUE Sunglasses 001' },
+  { type: 'image', src: '/images/sunglasses-001-photo-2.jpg', alt: 'APRENEUE Sunglasses 001, photo 2' },
+  { type: 'video', src: '/videos/sunglasses-001-360.mp4', alt: 'Sunglasses 001, 360 view' },
+  { type: 'image', src: '/images/sunglasses-001-hero.jpg', alt: 'APRENEUE Sunglasses 001, placeholder' },
+];
+
 const specs = [
   ['Frame', '3D printed titanium'],
   ['Structure', 'Topology-optimized, unique per pair'],
@@ -44,17 +52,28 @@ const Sunglasses001: React.FC = () => {
         </section>
 
         <section className="grid grid-cols-[minmax(0,1fr)] gap-[1px] md:grid-cols-[minmax(0,1fr)_420px] border-t border-[#1A1A1A]">
-          {/* Product image */}
-          <div className="min-w-0">
-            <img
-              src="/images/sunglasses-001-hero.jpg"
-              alt="APRENEUE Sunglasses 001"
-              className="w-full h-auto object-cover md:sticky md:top-0"
-            />
+          {/* Media column: scrolls */}
+          <div className="min-w-0 flex flex-col gap-[1px] bg-[#1A1A1A]">
+            {media.map((m) =>
+              m.type === 'video' ? (
+                <video
+                  key={m.src}
+                  src={m.src}
+                  className="w-full h-auto block bg-[#0A0A0A]"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  aria-label={m.alt}
+                />
+              ) : (
+                <img key={m.src + m.alt} src={m.src} alt={m.alt} className="w-full h-auto block" />
+              )
+            )}
           </div>
 
           {/* Product panel */}
-          <div className="min-w-0 p-6 md:p-8 md:border-l md:border-[#1A1A1A] flex flex-col gap-10">
+          <div className="min-w-0 p-6 md:p-8 md:border-l md:border-[#1A1A1A] flex flex-col gap-10 md:sticky md:top-12 md:self-start md:max-h-[calc(100vh-3rem)] md:overflow-y-auto">
             <div>
               <p className="text-muted-xs uppercase tracking-[0.15em] text-[#6A6A6A] mb-3">Eyewear / 001</p>
               <h1 className="font-bold uppercase tracking-[0.15em] text-[20px] mb-3">Sunglasses 001</h1>
@@ -109,23 +128,6 @@ const Sunglasses001: React.FC = () => {
           </div>
         </section>
 
-        {/* Gallery */}
-        <section className="grid grid-cols-1 gap-[1px] border-t border-[#1A1A1A] bg-[#1A1A1A]">
-          <video
-            src="/videos/sunglasses-001-360.mp4"
-            className="w-full h-auto block bg-[#0A0A0A]"
-            autoPlay
-            muted
-            loop
-            playsInline
-            aria-label="Sunglasses 001, 360 view"
-          />
-          <img
-            src="/images/sunglasses-001-photo-2.jpg"
-            alt="APRENEUE Sunglasses 001"
-            className="w-full h-auto block"
-          />
-        </section>
       </div>
     </Layout>
   );
