@@ -11,12 +11,12 @@
   --text-gray: #8A8A8A;
   --white: #E5E5E5;
 
-  /* Mid-gray text only (#4A4A4A, #6A6A6A, #8A8A8A, #C0C0C0). */
-  --fs-muted-2xs: 23px;
-  --fs-muted-xs: 23px;
-  --fs-muted-sm: 23px;
-  --fs-muted-base: 23px;
-  --fs-muted-md: 23px;
+  /* Mid-gray text (#4A4A4A, #6A6A6A, #8A8A8A, #C0C0C0). */
+  --fs-muted-2xs: 15px;
+  --fs-muted-xs: 15px;
+  --fs-muted-sm: 15px;
+  --fs-muted-base: 15px;
+  --fs-muted-md: 15px;
 }
 
 .text-muted-2xs { font-size: var(--fs-muted-2xs); }
@@ -197,4 +197,36 @@ a {
 .divider {
   height: 1px;
   background-color: var(--dark-gray);
+}
+
+/* Cobalt top bar. Text is near-white so it reads on #0047AB. */
+.site-header {
+  background-color: #0047AB;
+}
+
+.site-header .nav-link,
+.site-header .site-header-wordmark {
+  font-size: 15px;
+  color: #E5E5E5;
+}
+
+.site-header .nav-link:hover {
+  color: #FFFFFF;
+}
+
+/* Homepage featured tiles only. Shop tiles keep the shared scale. */
+.home-featured .text-muted-2xs,
+.home-featured .product-title {
+  font-size: 10px;
+}
+
+/* View All stays at its previous 23px size. */
+.category-header > .nav-link {
+  font-size: 23px;
+}
+
+/* Newsletter field and button text. Colors stay on their existing rules. */
+.newsletter input,
+.newsletter .btn {
+  font-size: 15px;
 }

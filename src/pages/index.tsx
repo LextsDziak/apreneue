@@ -52,7 +52,7 @@ const Home: React.FC = () => {
         <Link href="/shop" className="nav-link">View All</Link>
       </div>
 
-      <section className="grid-4">
+      <section className="grid-4 home-featured">
         {productVideos.map((product) => (
           <div key={product.id} className="group cursor-pointer">
             <div className="product-tile">
@@ -79,7 +79,7 @@ const Home: React.FC = () => {
       </section>
 
       {/* Newsletter */}
-      <section className="p-4 py-8 border-t border-[#1A1A1A]">
+      <section className="newsletter p-4 py-8 border-t border-[#1A1A1A]">
         <p className="text-muted-xs uppercase tracking-[0.15em] text-[#6A6A6A] mb-2">Newsletter</p>
         <p className="text-muted-sm text-[#6A6A6A] mb-3">
           Subscribe for updates.
