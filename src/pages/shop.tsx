@@ -56,7 +56,7 @@ const ShopVideo: React.FC<ShopVideoItem> = ({ src, aspectRatio, tag, href }) => 
         className="absolute inset-0 z-10 flex items-center justify-center"
         aria-label={tag}
       >
-        <span className="font-bold uppercase tracking-[0.15em] text-[15px] text-[#E5E5E5] transition-colors hover:text-white">
+        <span className="font-bold uppercase tracking-[0.15em] text-[20px] text-[#E5E5E5] transition-colors hover:text-white">
           {tag}
         </span>
       </Link>
