@@ -2,30 +2,25 @@ import React from 'react';
 import Head from 'next/head';
 import Layout from '../components/Layout';
 
-// Swap previewSrc for src when these files are added to public/videos.
-// TODO: remove previewSrc once the real shop videos are in the repo.
 const shopVideos = [
   {
     id: 'hero',
     src: '/videos/shop-hero-horizontal.mp4',
-    previewSrc: '/videos/Apreneue home page landing page baclground main page.mp4',
-    aspectRatio: '3 / 2',
+    aspectRatio: '16 / 9',
   },
   {
     id: 'vertical-1',
     src: '/videos/shop-vertical-1.mp4',
-    previewSrc: '/videos/Product video 1.mp4',
-    aspectRatio: '2 / 3',
+    aspectRatio: '9 / 16',
   },
   {
     id: 'vertical-2',
     src: '/videos/shop-vertical-2.mp4',
-    previewSrc: '/videos/Product Video 2.mp4',
-    aspectRatio: '2 / 3',
+    aspectRatio: '9 / 16',
   },
 ];
 
-const ShopVideo: React.FC<(typeof shopVideos)[number]> = ({ previewSrc, aspectRatio }) => (
+const ShopVideo: React.FC<(typeof shopVideos)[number]> = ({ src, aspectRatio }) => (
   <div className="w-full overflow-hidden bg-[#1A1A1A]" style={{ aspectRatio }}>
     <video
       autoPlay
@@ -33,7 +28,7 @@ const ShopVideo: React.FC<(typeof shopVideos)[number]> = ({ previewSrc, aspectRa
       loop
       playsInline
       preload="metadata"
-      src={previewSrc}
+      src={src}
       className="h-full w-full object-cover"
     />
   </div>
