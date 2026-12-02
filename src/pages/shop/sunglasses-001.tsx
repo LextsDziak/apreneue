@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/router';
 import Head from 'next/head';
 import Link from 'next/link';
 import Layout from '../../components/Layout';
@@ -14,11 +15,94 @@ const description = [
 ];
 
 // Left column, top to bottom.
-const media: { type: 'image' | 'video'; src: string; alt: string }[] = [
+const media: MediaItem[] = [
   { type: 'image', src: '/images/sunglasses-001-photo-2.jpg', alt: 'APRENEUE Sunglasses 001, photo 2' },
   { type: 'video', src: '/videos/sunglasses-001-360.mp4', alt: 'Sunglasses 001, 360 view' },
   { type: 'image', src: '/images/sunglasses-001-hero.jpg', alt: 'APRENEUE Sunglasses 001, placeholder' },
 ];
+
+
+type MediaItem = { type: 'image' | 'video'; src: string; alt: string };
+type Fx = 'enter' | 'focus' | 'none';
+
+// Scroll effects for the media column (preview with ?fx=enter | focus | none).
+// enter: each piece starts blurred and sharpens once as it scrolls into view.
+// focus: blur and slight parallax follow scroll position, crisp at screen center.
+const ScrollMedia: React.FC<{ item: MediaItem; fx: Fx }> = ({ item, fx }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || fx !== 'enter') return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.35 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [fx]);
+
+  useEffect(() => {
+    const el = ref.current;
+    const inner = innerRef.current;
+    if (!el || !inner || fx !== 'focus') return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const off = (r.top + r.height / 2 - vh / 2) / vh;
+      const d = Math.abs(off);
+      const blur = Math.min(10, Math.max(0, (d - 0.2) * 18));
+      inner.style.filter = `blur(${blur.toFixed(2)}px)`;
+      inner.style.opacity = String(1 - Math.min(0.45, Math.max(0, d - 0.35)));
+      inner.style.transform = `scale(1.08) translateY(${(off * -4).toFixed(2)}%)`;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [fx]);
+
+  const enterStyle: React.CSSProperties =
+    fx === 'enter'
+      ? {
+          filter: seen ? 'blur(0px)' : 'blur(16px)',
+          transform: seen ? 'scale(1)' : 'scale(1.04)',
+          opacity: seen ? 1 : 0.55,
+          transition: 'filter 1.1s ease-out, transform 1.1s ease-out, opacity 1.1s ease-out',
+        }
+      : {};
+
+  const media =
+    item.type === 'video' ? (
+      <video src={item.src} className="w-full h-auto block bg-[#0A0A0A]" autoPlay muted loop playsInline aria-label={item.alt} />
+    ) : (
+      <img src={item.src} alt={item.alt} className="w-full h-auto block" />
+    );
+
+  return (
+    <div ref={ref} className="overflow-hidden bg-[#0A0A0A]">
+      <div ref={innerRef} style={{ ...enterStyle, willChange: fx === 'none' ? undefined : 'filter, transform' }}>
+        {media}
+      </div>
+    </div>
+  );
+};
 
 const specs = [
   ['Frame', '3D printed titanium'],
@@ -29,6 +113,8 @@ const specs = [
 
 const Sunglasses001: React.FC = () => {
   const [selected, setSelected] = useState<string>(variants[0]);
+  const { query } = useRouter();
+  const fx: Fx = query.fx === 'focus' || query.fx === 'none' ? query.fx : 'enter';
 
   return (
     <Layout>
@@ -53,22 +139,9 @@ const Sunglasses001: React.FC = () => {
         <section className="grid grid-cols-[minmax(0,1fr)] gap-[1px] md:grid-cols-[minmax(0,1fr)_420px] border-t border-[#1A1A1A]">
           {/* Media column: scrolls */}
           <div className="min-w-0 flex flex-col gap-[1px] bg-[#1A1A1A]">
-            {media.map((m) =>
-              m.type === 'video' ? (
-                <video
-                  key={m.src}
-                  src={m.src}
-                  className="w-full h-auto block bg-[#0A0A0A]"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  aria-label={m.alt}
-                />
-              ) : (
-                <img key={m.src + m.alt} src={m.src} alt={m.alt} className="w-full h-auto block" />
-              )
-            )}
+            {media.map((m) => (
+              <ScrollMedia key={m.src + m.alt} item={m} fx={fx} />
+            ))}
           </div>
 
           {/* Product panel */}
