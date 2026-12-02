@@ -8,10 +8,7 @@ import Layout from '../../components/Layout';
 const variants = ['Variant A', 'Variant B', 'Variant C'];
 
 const description = [
-  'SUNGLASSES 001 is a concept piece. Fully custom, where art and engineering meet.',
-  'Each frame is 3D printed in titanium and topology-optimized, so the structure keeps only the material it needs and takes the organic form of the forces moving through it.',
-  'You set the density. Choose how dense or how thin the topology optimization runs, from a heavy, solid lattice to a frame pared back to its lightest possible form.',
-  'No two pairs are the same. Every frame is unique to its own optimization, generated for one wearer.',
+  'Each pair is unique because of its topology optimization. The wearer sets the density parameters, and that choice gives every pair its own look.',
 ];
 
 const specs = [
