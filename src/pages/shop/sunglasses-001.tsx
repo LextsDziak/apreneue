@@ -15,45 +15,46 @@ const description = [
 
 // Left column, top to bottom.
 const media: MediaItem[] = [
-  { type: 'image', src: '/images/sunglasses-001-photo-2.jpg', alt: 'APRENEUE Sunglasses 001, photo 2' },
-  { type: 'video', src: '/videos/sunglasses-001-360.mp4', alt: 'Sunglasses 001, 360 view' },
-  { type: 'image', src: '/images/sunglasses-001-hero.jpg', alt: 'APRENEUE Sunglasses 001, placeholder' },
+  { type: 'image', src: '/images/sunglasses-001-photo-2.jpg', alt: 'APRENEUE Sunglasses 001, photo 2', tint: '70, 120, 170', still: '/images/sunglasses-001-photo-2.jpg' },
+  { type: 'video', src: '/videos/sunglasses-001-360.mp4', alt: 'Sunglasses 001, 360 view', tint: '190, 110, 60', still: '/images/sunglasses-001-360-still.jpg' },
+  { type: 'image', src: '/images/sunglasses-001-hero.jpg', alt: 'APRENEUE Sunglasses 001, placeholder', tint: '150, 145, 135', still: '/images/sunglasses-001-hero.jpg' },
 ];
 
 
-type MediaItem = { type: 'image' | 'video'; src: string; alt: string };
+// tint: the panel's glass color while this piece is centered. still: image used for the panel's blurred backdrop.
+type MediaItem = { type: 'image' | 'video'; src: string; alt: string; tint: string; still: string };
 
 // Scroll focus: the piece at screen center stays sharp; pieces above and below blur,
 // dim slightly, and drift with a light parallax.
-const ScrollMedia: React.FC<{ item: MediaItem }> = ({ item }) => {
+const ScrollMedia: React.FC<{ item: MediaItem; onDistance?: (d: number) => void }> = ({ item, onDistance }) => {
   const ref = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
     const inner = innerRef.current;
     if (!el || !inner) return;
-    let raf = 0;
     const update = () => {
-      raf = 0;
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight;
       const off = (r.top + r.height / 2 - vh / 2) / vh;
       const d = Math.abs(off);
+      onDistance?.(d);
       const blur = Math.min(10, Math.max(0, (d - 0.2) * 18));
       inner.style.filter = `blur(${blur.toFixed(2)}px)`;
       inner.style.opacity = String(1 - Math.min(0.45, Math.max(0, d - 0.35)));
       inner.style.transform = `scale(1.08) translateY(${(off * -4).toFixed(2)}%)`;
     };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
+    const onScroll = () => update();
     update();
+    // Re-measure once media has loaded and its real height is known.
+    const ro = new ResizeObserver(() => update());
+    ro.observe(el);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
-      if (raf) cancelAnimationFrame(raf);
+      ro.disconnect();
     };
   }, []);
 
@@ -82,6 +83,18 @@ const specs = [
 
 const Sunglasses001: React.FC = () => {
   const [selected, setSelected] = useState<string>(variants[0]);
+  // Which media piece is closest to screen center; drives the glass panel tint.
+  const [active, setActive] = useState(0);
+  const dists = useRef<number[]>(media.map(() => Infinity));
+  const report = (i: number) => (d: number) => {
+    dists.current[i] = d;
+    let best = 0;
+    dists.current.forEach((v, j) => {
+      if (v < dists.current[best]) best = j;
+    });
+    setActive((a) => (a === best ? a : best));
+  };
+  const tint = media[active].tint;
 
   return (
     <Layout>
@@ -103,67 +116,93 @@ const Sunglasses001: React.FC = () => {
           </Link>
         </section>
 
-        <section className="grid grid-cols-[minmax(0,1fr)] gap-[1px] md:grid-cols-[minmax(0,1fr)_420px] border-t border-[#1A1A1A]">
+        <section className="grid grid-cols-[minmax(0,1fr)] gap-[1px] md:grid-cols-[minmax(0,1fr)_460px] border-t border-[#1A1A1A]">
           {/* Media column: scrolls */}
           <div className="min-w-0 flex flex-col gap-[1px] bg-[#1A1A1A]">
-            {media.map((m) => (
-              <ScrollMedia key={m.src + m.alt} item={m} />
+            {media.map((m, i) => (
+              <ScrollMedia key={m.src + m.alt} item={m} onDistance={report(i)} />
             ))}
           </div>
 
-          {/* Product panel */}
-          <div className="min-w-0 p-6 md:p-8 md:border-l md:border-[#1A1A1A] flex flex-col gap-10 md:sticky md:top-12 md:self-start md:max-h-[calc(100vh-3rem)] md:overflow-y-auto">
-            <div>
-              <p className="text-muted-xs uppercase tracking-[0.15em] text-[#6A6A6A] mb-3">Eyewear / 001</p>
-              <h1 className="font-bold uppercase tracking-[0.15em] text-[20px] mb-3">Sunglasses 001</h1>
-              <p className="product-price">Price TBA</p>
-            </div>
-
-            <div className="space-y-4">
-              {description.map((line) => (
-                <p key={line} className="text-muted-sm leading-relaxed text-[#8A8A8A]">
-                  {line}
-                </p>
-              ))}
-            </div>
-
-            <dl className="border-t border-[#1A1A1A]">
-              {specs.map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-4 py-3 border-b border-[#1A1A1A]">
-                  <dt className="text-muted-xs uppercase tracking-[0.15em] text-[#6A6A6A]">{k}</dt>
-                  <dd className="text-muted-xs uppercase tracking-[0.1em] text-[#C0C0C0] text-right">{v}</dd>
-                </div>
-              ))}
-            </dl>
-
-            <div>
-              <p className="text-muted-xs uppercase tracking-[0.15em] text-[#6A6A6A] mb-3">Variant</p>
-              <div className="grid grid-cols-3 gap-[1px] bg-[#1A1A1A] border border-[#1A1A1A]">
-                {variants.map((v) => (
-                  <button
-                    key={v}
-                    type="button"
-                    onClick={() => setSelected(v)}
-                    aria-pressed={selected === v}
-                    className={`py-4 text-muted-xs uppercase tracking-[0.15em] transition-colors duration-200 ${
-                      selected === v
-                        ? 'bg-[#E5E5E5] text-[#0A0A0A]'
-                        : 'bg-[#0A0A0A] text-[#8A8A8A] hover:text-[#E5E5E5]'
-                    }`}
-                  >
-                    {v}
-                  </button>
+          {/* Product panel: frosted glass, tinted by the centered media piece */}
+          <div className="min-w-0 md:sticky md:top-12 md:self-start p-3 md:p-4">
+            <div className="relative overflow-hidden rounded-2xl border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
+              {/* Blurred backdrop of each piece; the centered one fades in */}
+              <div aria-hidden className="absolute inset-0">
+                {media.map((m, i) => (
+                  <img
+                    key={m.still + i}
+                    src={m.still}
+                    alt=""
+                    className="absolute inset-0 w-full h-full object-cover scale-125 blur-[48px] transition-opacity duration-1000 ease-out"
+                    style={{ opacity: i === active ? 0.55 : 0 }}
+                  />
                 ))}
               </div>
-            </div>
+              {/* Glass surface */}
+              <div
+                aria-hidden
+                className="absolute inset-0 backdrop-blur-2xl transition-[background] duration-1000 ease-out"
+                style={{
+                  background: `linear-gradient(160deg, rgba(${tint}, 0.28) 0%, rgba(20, 20, 22, 0.62) 55%, rgba(10, 10, 10, 0.78) 100%)`,
+                }}
+              />
+              <div aria-hidden className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10" />
 
-            <button
-              type="button"
-              disabled
-              className="w-full py-4 border border-[#2A2A2A] text-muted-xs uppercase tracking-[0.2em] text-[#6A6A6A] cursor-not-allowed"
-            >
-              Coming Soon
-            </button>
+              <div className="relative p-6 md:p-7 flex flex-col gap-4 md:max-h-[calc(100vh-3rem-2rem)] md:overflow-y-auto">
+                <div>
+                  <p className="text-muted-xs uppercase tracking-[0.15em] text-white/50 mb-2">Eyewear / 001</p>
+                  <h1 className="font-bold uppercase tracking-[0.15em] text-[20px] mb-2">Sunglasses 001</h1>
+                  <p className="product-price !text-white/75">Price TBA</p>
+                </div>
+
+                <div className="space-y-3">
+                  {description.map((line) => (
+                    <p key={line} className="text-muted-sm leading-[1.6] text-white/75">
+                      {line}
+                    </p>
+                  ))}
+                </div>
+
+                <dl className="border-t border-white/10">
+                  {specs.map(([k, v]) => (
+                    <div key={k} className="flex justify-between gap-4 py-2.5 border-b border-white/10">
+                      <dt className="text-muted-xs uppercase tracking-[0.15em] text-white/50 shrink-0">{k}</dt>
+                      <dd className="text-muted-xs uppercase tracking-[0.1em] text-white/85 text-right">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+
+                <div>
+                  <p className="text-muted-xs uppercase tracking-[0.15em] text-white/50 mb-3">Variant</p>
+                  <div className="grid grid-cols-3 gap-[1px] bg-white/10 border border-white/10 rounded-lg overflow-hidden">
+                    {variants.map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        onClick={() => setSelected(v)}
+                        aria-pressed={selected === v}
+                        className={`py-3 text-muted-xs uppercase tracking-[0.15em] transition-colors duration-200 ${
+                          selected === v
+                            ? 'bg-[rgba(255,255,255,0.88)] text-[#0A0A0A]'
+                            : 'bg-black/20 text-white/60 hover:text-white'
+                        }`}
+                      >
+                        {v}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  disabled
+                  className="w-full py-3 border border-white/15 rounded-lg bg-white/[0.03] text-muted-xs uppercase tracking-[0.2em] text-white/50 cursor-not-allowed"
+                >
+                  Coming Soon
+                </button>
+              </div>
+            </div>
           </div>
         </section>
 
