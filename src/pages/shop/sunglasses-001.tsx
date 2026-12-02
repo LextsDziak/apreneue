@@ -15,6 +15,7 @@ const description = [
 
 // Left column, top to bottom.
 const media: { type: 'image' | 'video'; src: string; alt: string }[] = [
+  { type: 'image', src: '/images/sunglasses-001-photo-2.jpg', alt: 'APRENEUE Sunglasses 001, photo 2' },
   { type: 'video', src: '/videos/sunglasses-001-360.mp4', alt: 'Sunglasses 001, 360 view' },
   { type: 'image', src: '/images/sunglasses-001-hero.jpg', alt: 'APRENEUE Sunglasses 001, placeholder' },
 ];
