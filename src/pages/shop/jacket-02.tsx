@@ -46,11 +46,11 @@ type GalleryRow = {
 const fixedRows: Omit<GalleryRow, never>[] = [
   {
     id: 'front-back',
-    tint: '112, 110, 118',
+    tint: '140, 142, 140',
     still: '/images/jacket02-01-jacket-02-main.jpg',
     items: [
       { id: 'main', src: '/images/jacket02-01-jacket-02-main.jpg', alt: 'Jacket 02' },
-      { id: 'logo', src: '/images/jacket02-07-debossed-back-logo.jpg', alt: 'Jacket 02, back logo' },
+      { id: 'mountain-back', src: '/images/jacket02-08-mountain-model-back-view-2.jpg', alt: 'Jacket 02, mountain back view' },
     ],
   },
   {
