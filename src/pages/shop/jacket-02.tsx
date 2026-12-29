@@ -34,33 +34,37 @@ const colorways: Colorway[] = [
   },
 ];
 
-type MediaItem = { id: string; src: string; alt: string; tint: string; still: string };
+type MediaItem = { id: string; src: string; alt: string };
 
-const restMedia: MediaItem[] = [
+type GalleryRow = {
+  id: string;
+  tint: string;
+  still: string;
+  items: [MediaItem, MediaItem];
+};
+
+const fixedRows: Omit<GalleryRow, never>[] = [
   {
-    id: 'main',
-    src: '/images/jacket02-01-jacket-02-main.jpg',
-    alt: 'Jacket 02',
-    tint: '150, 156, 162',
+    id: 'front-back',
+    tint: '112, 110, 118',
     still: '/images/jacket02-01-jacket-02-main.jpg',
+    items: [
+      { id: 'main', src: '/images/jacket02-01-jacket-02-main.jpg', alt: 'Jacket 02' },
+      { id: 'logo', src: '/images/jacket02-07-debossed-back-logo.jpg', alt: 'Jacket 02, back logo' },
+    ],
   },
   {
-    id: 'zipper',
-    src: '/images/jacket02-03-embossed-logo-on-zipper-2.jpg',
-    alt: 'Jacket 02, zipper',
-    tint: '92, 98, 104',
+    id: 'details',
+    tint: '110, 116, 122',
     still: '/images/jacket02-03-embossed-logo-on-zipper-2.jpg',
-  },
-  {
-    id: 'seam',
-    src: '/images/jacket02-04-macro-pleat-seam-stitching.jpg',
-    alt: 'Jacket 02, seam',
-    tint: '128, 134, 140',
-    still: '/images/jacket02-04-macro-pleat-seam-stitching.jpg',
+    items: [
+      { id: 'zipper', src: '/images/jacket02-03-embossed-logo-on-zipper-2.jpg', alt: 'Jacket 02, zipper' },
+      { id: 'seam', src: '/images/jacket02-04-macro-pleat-seam-stitching.jpg', alt: 'Jacket 02, seam' },
+    ],
   },
 ];
 
-// The photo with the most area in view stays sharp. Neighbors get only a light blur.
+// Both photos in the row with the most area in view stay sharp. Other rows get a light blur.
 const ScrollMedia: React.FC<{
   item: MediaItem;
   focused: boolean;
@@ -95,11 +99,11 @@ const ScrollMedia: React.FC<{
   };
 
   return (
-    <div ref={setRefs} className="flex justify-center bg-[#0A0A0A]">
+    <div ref={setRefs} className="min-w-0 bg-[#0A0A0A]">
       <img
         src={item.src}
         alt={item.alt}
-        className="block h-auto w-full object-contain md:aspect-[4/5] md:h-auto md:w-[min(100%,calc((100vh-7.5rem)*4/5))]"
+        className="block aspect-[4/5] h-auto w-full object-cover"
         style={{
           filter: focused ? 'none' : 'blur(1.5px)',
           opacity: focused ? 1 : 0.94,
@@ -110,16 +114,24 @@ const ScrollMedia: React.FC<{
 };
 
 const Jacket02: React.FC = () => {
-  const [active, setActive] = useState(0);
+  const [activeRow, setActiveRow] = useState(0);
   const [selectedColor, setSelectedColor] = useState(0);
   const [previewColor, setPreviewColor] = useState<number | null>(null);
   const shownColor = previewColor ?? selectedColor;
   const color = colorways[shownColor];
-  const media: MediaItem[] = [
-    { id: 'try-on', src: color.src, alt: color.alt, tint: color.tint, still: color.src },
-    ...restMedia,
+  const rows: GalleryRow[] = [
+    {
+      id: 'try-on',
+      tint: color.tint,
+      still: color.src,
+      items: [
+        { id: 'try-on', src: color.src, alt: color.alt },
+        { id: 'back', src: '/images/jacket02-06-jacket-back-full-body.jpg', alt: 'Jacket 02, back' },
+      ],
+    },
+    ...fixedRows,
   ];
-  const visible = useRef<number[]>([0, 0, 0, 0]);
+  const visible = useRef<number[]>([0, 0, 0, 0, 0, 0]);
   const firstPhotoRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -131,11 +143,12 @@ const Jacket02: React.FC = () => {
 
   const report = (i: number) => (area: number) => {
     visible.current[i] = area;
+    const rowAreas = [0, 1, 2].map((row) => visible.current[row * 2] + visible.current[row * 2 + 1]);
     let best = 0;
-    visible.current.forEach((v, j) => {
-      if (v > visible.current[best]) best = j;
+    rowAreas.forEach((areaForRow, row) => {
+      if (areaForRow > rowAreas[best]) best = row;
     });
-    setActive((a) => (a === best ? a : best));
+    setActiveRow((current) => (current === best ? current : best));
   };
 
   const revealFirstPhoto = () => {
@@ -152,7 +165,8 @@ const Jacket02: React.FC = () => {
     window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
   };
 
-  const tint = media[active].tint;
+  const tint = rows[activeRow].tint;
+  const media = rows.flatMap((row) => row.items);
 
   return (
     <Layout>
@@ -193,12 +207,12 @@ const Jacket02: React.FC = () => {
         </div>
 
         <section className="grid grid-cols-[minmax(0,1fr)] gap-[1px] md:grid-cols-[minmax(0,1fr)_460px] border-t border-[#1A1A1A]">
-          <div className="min-w-0 flex flex-col gap-[1px] bg-[#1A1A1A]">
+          <div className="min-w-0 grid grid-cols-1 gap-[1px] bg-[#1A1A1A] md:grid-cols-2">
             {media.map((m, i) => (
               <ScrollMedia
                 key={m.id}
                 item={m}
-                focused={i === active}
+                focused={Math.floor(i / 2) === activeRow}
                 onVisible={report(i)}
                 frameRef={i === 0 ? firstPhotoRef : undefined}
               />
@@ -208,13 +222,13 @@ const Jacket02: React.FC = () => {
           <div className="min-w-0 md:sticky md:top-12 md:self-start">
             <div className="relative overflow-hidden md:min-h-[calc(100vh-3rem)]">
               <div aria-hidden className="absolute inset-0">
-                {media.map((m, i) => (
+                {rows.map((row, i) => (
                   <img
-                    key={m.id}
-                    src={m.still}
+                    key={row.id}
+                    src={row.still}
                     alt=""
                     className="absolute inset-0 w-full h-full object-cover scale-125 blur-[48px] transition-opacity duration-1000 ease-out"
-                    style={{ opacity: i === active ? 0.55 : 0 }}
+                    style={{ opacity: i === activeRow ? 0.55 : 0 }}
                   />
                 ))}
               </div>
