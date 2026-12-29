@@ -9,30 +9,47 @@ type Colorway = {
   id: string;
   name: string;
   hex: string;
-  src: string;
-  alt: string;
-  tint: string;
+  front: string;
+  frontAlt: string;
+  back: string;
+  backAlt: string;
+  firstTint: string;
+  secondLeft: string;
+  secondLeftAlt: string;
+  secondTint: string;
 };
 
-// Slate is the default. Off-white keeps the earlier try-on photo.
+// Slate is the default. Off-white uses the studio front and back, and the earlier try-on in the second row.
 const colorways: Colorway[] = [
   {
     id: 'slate',
     name: 'Slate gray',
     hex: '#595E67',
-    src: '/images/jacket02-05-try-on-3.jpg',
-    alt: 'Jacket 02 in slate gray',
-    tint: '112, 116, 122',
+    front: '/images/jacket02-05-try-on-3.jpg',
+    frontAlt: 'Jacket 02 in slate gray',
+    back: '/images/jacket02-06-jacket-back-full-body.jpg',
+    backAlt: 'Jacket 02, back',
+    firstTint: '112, 116, 122',
+    secondLeft: '/images/jacket02-01-jacket-02-main.jpg',
+    secondLeftAlt: 'Jacket 02',
+    secondTint: '140, 142, 140',
   },
   {
     id: 'off-white',
     name: 'Off-white',
     hex: '#C5C1BC',
-    src: '/images/jacket02-02-try-on-2.jpg',
-    alt: 'Jacket 02 in off-white',
-    tint: '120, 96, 78',
+    front: '/images/jacket02-09-front-view-white.jpg',
+    frontAlt: 'Jacket 02 in off-white',
+    back: '/images/jacket02-10-back-view-white.jpg',
+    backAlt: 'Jacket 02 in off-white, back',
+    firstTint: '178, 172, 166',
+    secondLeft: '/images/jacket02-02-try-on-2.jpg',
+    secondLeftAlt: 'Jacket 02 in off-white, try-on',
+    secondTint: '124, 112, 102',
   },
 ];
+
+const preloadSrcs = colorways.flatMap((way) => [way.front, way.back, way.secondLeft]);
 
 type MediaItem = { id: string; src: string; alt: string };
 
@@ -43,26 +60,15 @@ type GalleryRow = {
   items: [MediaItem, MediaItem];
 };
 
-const fixedRows: Omit<GalleryRow, never>[] = [
-  {
-    id: 'front-back',
-    tint: '140, 142, 140',
-    still: '/images/jacket02-01-jacket-02-main.jpg',
-    items: [
-      { id: 'main', src: '/images/jacket02-01-jacket-02-main.jpg', alt: 'Jacket 02' },
-      { id: 'mountain-back', src: '/images/jacket02-08-mountain-model-back-view-2.jpg', alt: 'Jacket 02, mountain back view' },
-    ],
-  },
-  {
-    id: 'details',
-    tint: '110, 116, 122',
-    still: '/images/jacket02-03-embossed-logo-on-zipper-2.jpg',
-    items: [
-      { id: 'zipper', src: '/images/jacket02-03-embossed-logo-on-zipper-2.jpg', alt: 'Jacket 02, zipper' },
-      { id: 'seam', src: '/images/jacket02-04-macro-pleat-seam-stitching.jpg', alt: 'Jacket 02, seam' },
-    ],
-  },
-];
+const detailRow: GalleryRow = {
+  id: 'details',
+  tint: '110, 116, 122',
+  still: '/images/jacket02-03-embossed-logo-on-zipper-2.jpg',
+  items: [
+    { id: 'zipper', src: '/images/jacket02-03-embossed-logo-on-zipper-2.jpg', alt: 'Jacket 02, zipper' },
+    { id: 'seam', src: '/images/jacket02-04-macro-pleat-seam-stitching.jpg', alt: 'Jacket 02, seam' },
+  ],
+};
 
 // Both photos in the row with the most area in view stay sharp. Other rows get a light blur.
 const ScrollMedia: React.FC<{
@@ -122,22 +128,31 @@ const Jacket02: React.FC = () => {
   const rows: GalleryRow[] = [
     {
       id: 'try-on',
-      tint: color.tint,
-      still: color.src,
+      tint: color.firstTint,
+      still: color.front,
       items: [
-        { id: 'try-on', src: color.src, alt: color.alt },
-        { id: 'back', src: '/images/jacket02-06-jacket-back-full-body.jpg', alt: 'Jacket 02, back' },
+        { id: 'try-on', src: color.front, alt: color.frontAlt },
+        { id: 'back', src: color.back, alt: color.backAlt },
       ],
     },
-    ...fixedRows,
+    {
+      id: 'front-back',
+      tint: color.secondTint,
+      still: color.secondLeft,
+      items: [
+        { id: 'main', src: color.secondLeft, alt: color.secondLeftAlt },
+        { id: 'mountain-back', src: '/images/jacket02-08-mountain-model-back-view-2.jpg', alt: 'Jacket 02, mountain back view' },
+      ],
+    },
+    detailRow,
   ];
   const visible = useRef<number[]>([0, 0, 0, 0, 0, 0]);
   const firstPhotoRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    colorways.forEach((way) => {
+    preloadSrcs.forEach((src) => {
       const img = new Image();
-      img.src = way.src;
+      img.src = src;
     });
   }, []);
 
@@ -173,8 +188,8 @@ const Jacket02: React.FC = () => {
       <Head>
         <title>Jacket 02 — APRENEUE</title>
         <meta name="description" content={description} />
-        {colorways.map((way) => (
-          <link key={way.src} rel="preload" as="image" href={way.src} />
+        {preloadSrcs.map((src) => (
+          <link key={src} rel="preload" as="image" href={src} />
         ))}
       </Head>
 
