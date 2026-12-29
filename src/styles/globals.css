@@ -86,7 +86,6 @@ a {
   object-fit: cover;
 }
 
-/* Shop product tiles are 4:5. Homepage tiles keep the shared 3:4 frame. */
 .shop-product-tile {
   aspect-ratio: 4 / 5;
 }
@@ -173,18 +172,9 @@ a {
   gap: 1px;
 }
 
-.grid-4 {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1px;
-}
-
 @media (min-width: 768px) {
   .grid-3 {
     grid-template-columns: repeat(3, 1fr);
-  }
-  .grid-4 {
-    grid-template-columns: repeat(4, 1fr);
   }
 }
 
@@ -202,12 +192,6 @@ a {
 .divider {
   height: 1px;
   background-color: var(--dark-gray);
-}
-
-/* Homepage featured tiles only. Shop tiles keep the shared scale. */
-.home-featured .text-muted-2xs,
-.home-featured .product-title {
-  font-size: 10px;
 }
 
 /* View All stays at its previous 23px size. */
