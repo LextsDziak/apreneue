@@ -10,7 +10,7 @@ const Footer: React.FC = () => {
             alt="Apreneue"
             className="w-3 h-3 invert opacity-40"
           />
-          <span className="text-[8px] tracking-[0.1em] uppercase text-[#4A4A4A]">
+          <span className="text-muted-xs tracking-[0.1em] uppercase text-[#4A4A4A]">
             Apreneue
           </span>
         </div>
@@ -18,7 +18,7 @@ const Footer: React.FC = () => {
           <a href="#" className="footer-link">Instagram</a>
           <a href="#" className="footer-link">Twitter</a>
         </div>
-        <p className="text-[8px] text-[#4A4A4A]">
+        <p className="text-muted-xs text-[#4A4A4A]">
           © {new Date().getFullYear()}
         </p>
       </div>

@@ -34,16 +34,16 @@ const Contact: React.FC = () => {
       <div className="min-h-screen bg-[#0A0A0A] text-[#E5E5E5]">
         {/* Page Title */}
         <section className="p-4 pt-8">
-          <p className="text-[8px] uppercase tracking-[0.15em] text-[#6A6A6A] mb-1">Contact</p>
+          <p className="text-muted-xs uppercase tracking-[0.15em] text-[#6A6A6A] mb-1">Contact</p>
           <h1 className="text-sm tracking-[0.05em] uppercase">Get In Touch</h1>
         </section>
 
         {/* Contact Form */}
         <section className="p-4 py-8 border-t border-[#1A1A1A]">
-          <p className="text-[8px] uppercase tracking-[0.15em] text-[#6A6A6A] mb-4">Send us a message</p>
+          <p className="text-muted-xs uppercase tracking-[0.15em] text-[#6A6A6A] mb-4">Send us a message</p>
           <form onSubmit={handleSubmit} className="space-y-4 max-w-sm">
             <div>
-              <label htmlFor="name" className="block text-[8px] uppercase tracking-[0.1em] text-[#6A6A6A] mb-1">
+              <label htmlFor="name" className="block text-muted-xs uppercase tracking-[0.1em] text-[#6A6A6A] mb-1">
                 Name
               </label>
               <input
@@ -58,7 +58,7 @@ const Contact: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="email" className="block text-[8px] uppercase tracking-[0.1em] text-[#6A6A6A] mb-1">
+              <label htmlFor="email" className="block text-muted-xs uppercase tracking-[0.1em] text-[#6A6A6A] mb-1">
                 Email
               </label>
               <input
@@ -73,7 +73,7 @@ const Contact: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="message" className="block text-[8px] uppercase tracking-[0.1em] text-[#6A6A6A] mb-1">
+              <label htmlFor="message" className="block text-muted-xs uppercase tracking-[0.1em] text-[#6A6A6A] mb-1">
                 Message
               </label>
               <textarea

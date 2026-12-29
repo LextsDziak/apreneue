@@ -3,19 +3,65 @@ import Head from 'next/head';
 import Link from 'next/link';
 import Layout from '../components/Layout';
 
+type FeaturedVideo = {
+  id: string;
+  src: string;
+  aspectRatio: string;
+  tag?: string;
+  href?: string;
+};
+
+// Same row as the former shop videos: Jacket 001, Sunglasses 001, Pants 001.
+const featuredVideos: FeaturedVideo[] = [
+  { id: 'jacket-001', src: '/videos/shop-vertical-1.mp4', aspectRatio: '9 / 16' },
+  {
+    id: 'sunglasses-01',
+    src: '/videos/shop-hero-horizontal.mp4',
+    aspectRatio: '16 / 9',
+    tag: 'SUNGLASSES 001',
+    href: '/shop/sunglasses-001',
+  },
+  { id: 'pants-001', src: '/videos/shop-vertical-2.mp4', aspectRatio: '9 / 16' },
+];
+
+// Sum of width/height ratios: 9/16 + 16/9 + 9/16.
+const FEATURED_ROW_RATIO = 2.9028;
+
+const FeaturedVideoTile: React.FC<FeaturedVideo> = ({ src, aspectRatio, tag, href }) => (
+  <div
+    className="relative w-full shrink-0 overflow-hidden bg-[#1A1A1A] md:h-[var(--featured-row-h)] md:w-auto"
+    style={{ aspectRatio }}
+  >
+    <video
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      src={src}
+      className="h-full w-full object-cover"
+    />
+    {tag && href && (
+      <Link
+        href={href}
+        className="absolute inset-0 z-10 flex items-center justify-center"
+        aria-label={tag}
+      >
+        <span className="font-bold uppercase tracking-[0.15em] text-[20px] text-[#E5E5E5] [text-shadow:0_2px_6px_rgba(0,0,0,0.2)] transition-colors hover:text-white">
+          {tag}
+        </span>
+      </Link>
+    )}
+  </div>
+);
+
 const Home: React.FC = () => {
-  const productVideos = [
-    { id: 4, src: '/videos/Product video 4.mp4', title: 'Product 4' },
-    { id: 3, src: '/videos/Product video 3.mp4', title: 'Product 3' },
-    { id: 2, src: '/videos/Product Video 2.mp4', title: 'Product 2' },
-    { id: 1, src: '/videos/Product video 1.mp4', title: 'Product 1' },
-  ];
 
   return (
     <Layout showLoading={true}>
       <Head>
-        <title>APRENEUE — Minimalistic Tech-Forward Fashion</title>
-        <meta name="description" content="Minimalistic. Tech-forward. Premium. Industrial edge with refined execution." />
+        <title>APRENEUE</title>
+        <meta name="description" content="worldly design" />
         <link rel="icon" href="/images/apreneue-favicon.png" />
       </Head>
 
@@ -32,16 +78,16 @@ const Home: React.FC = () => {
         </video>
         <div className="absolute inset-0 bg-black/30" />
         <div className="absolute bottom-0 left-0 p-4 pb-8">
-          <p className="text-[8px] uppercase tracking-[0.15em] text-[#6A6A6A] mb-1">Spring 2025</p>
+          <p className="text-muted-xs uppercase tracking-[0.15em] text-[#6A6A6A] mb-1">Spring 2025</p>
           <h1 className="text-sm tracking-[0.05em] uppercase">Form From Function</h1>
         </div>
       </section>
 
       {/* Brand Statement */}
       <section className="p-4 py-8 border-t border-[#1A1A1A]">
-        <p className="text-[8px] uppercase tracking-[0.15em] text-[#6A6A6A] mb-2">About</p>
-        <p className="text-[9px] text-[#6A6A6A] max-w-md leading-relaxed">
-          Minimalistic. Tech-forward. Premium. Where cutting-edge technology meets refined aesthetics.
+        <p className="text-muted-xs uppercase tracking-[0.15em] text-[#6A6A6A] mb-2">About</p>
+        <p className="text-muted-sm text-[#6A6A6A] max-w-md leading-relaxed">
+          worldly design. Where cutting-edge technology meets refined aesthetics.
           Every piece synthesizes art and engineering into wearable innovation.
         </p>
       </section>
@@ -52,36 +98,23 @@ const Home: React.FC = () => {
         <Link href="/shop" className="nav-link">View All</Link>
       </div>
 
-      <section className="grid-4">
-        {productVideos.map((product) => (
-          <div key={product.id} className="group cursor-pointer">
-            <div className="product-tile">
-              <video
-                autoPlay
-                muted
-                loop
-                playsInline
-                className="w-full h-full object-cover"
-              >
-                <source src={product.src} type="video/mp4" />
-              </video>
-              <div className="absolute inset-0 flex items-end p-2">
-                <span className="text-[7px] uppercase tracking-widest text-[#4A4A4A]">
-                  {product.title}
-                </span>
-              </div>
-            </div>
-            <div className="product-info px-2">
-              <p className="product-title">{product.title}</p>
-            </div>
-          </div>
+      <section
+        className="flex flex-col gap-[1px] md:flex-row md:items-start md:justify-center md:px-4 md:pb-4"
+        style={
+          {
+            '--featured-row-h': `min(calc(100vh - 220px), calc((100vw - 2rem - 2px) / ${FEATURED_ROW_RATIO}))`,
+          } as React.CSSProperties
+        }
+      >
+        {featuredVideos.map((video) => (
+          <FeaturedVideoTile key={video.id} {...video} />
         ))}
       </section>
 
       {/* Newsletter */}
-      <section className="p-4 py-8 border-t border-[#1A1A1A]">
-        <p className="text-[8px] uppercase tracking-[0.15em] text-[#6A6A6A] mb-2">Newsletter</p>
-        <p className="text-[9px] text-[#6A6A6A] mb-3">
+      <section className="newsletter p-4 py-8 border-t border-[#1A1A1A]">
+        <p className="text-muted-xs uppercase tracking-[0.15em] text-[#6A6A6A] mb-2">Newsletter</p>
+        <p className="text-muted-sm text-[#6A6A6A] mb-3">
           Subscribe for updates.
         </p>
         <div className="flex gap-2 max-w-xs">
