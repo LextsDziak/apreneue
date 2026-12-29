@@ -51,6 +51,18 @@ const colorways: Colorway[] = [
 
 const preloadSrcs = colorways.flatMap((way) => [way.front, way.back, way.secondLeft]);
 
+const zoomSrcs: Record<string, string> = {
+  '/images/jacket02-01-jacket-02-main.jpg': '/images/jacket02-01-jacket-02-main-zoom.jpg',
+  '/images/jacket02-02-try-on-2.jpg': '/images/jacket02-02-try-on-2-zoom.jpg',
+  '/images/jacket02-03-embossed-logo-on-zipper-2.jpg': '/images/jacket02-03-embossed-logo-on-zipper-2-zoom.jpg',
+  '/images/jacket02-04-macro-pleat-seam-stitching.jpg': '/images/jacket02-04-macro-pleat-seam-stitching-zoom.jpg',
+  '/images/jacket02-05-try-on-3.jpg': '/images/jacket02-05-try-on-3-zoom.jpg',
+};
+
+const viewerSrc = (src: string) => zoomSrcs[src] ?? src;
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
 type MediaItem = { id: string; src: string; alt: string };
 
 type GalleryRow = {
@@ -76,7 +88,8 @@ const ScrollMedia: React.FC<{
   focused: boolean;
   onVisible?: (area: number) => void;
   frameRef?: React.Ref<HTMLDivElement>;
-}> = ({ item, focused, onVisible, frameRef }) => {
+  onOpen: (item: MediaItem, trigger: HTMLButtonElement) => void;
+}> = ({ item, focused, onVisible, frameRef, onOpen }) => {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -106,15 +119,263 @@ const ScrollMedia: React.FC<{
 
   return (
     <div ref={setRefs} className="min-w-0 bg-[#0A0A0A]">
-      <img
-        src={item.src}
-        alt={item.alt}
-        className="block aspect-[4/5] h-auto w-full object-cover"
+      <button
+        type="button"
+        className="block w-full cursor-zoom-in"
+        aria-label={`Enlarge ${item.alt}`}
+        onClick={(event) => onOpen(item, event.currentTarget)}
+      >
+        <img
+          src={item.src}
+          alt={item.alt}
+          className="block aspect-[4/5] h-auto w-full object-cover"
+          style={{
+            filter: focused ? 'none' : 'blur(1.5px)',
+            opacity: focused ? 1 : 0.94,
+          }}
+        />
+      </button>
+    </div>
+  );
+};
+
+const ImageViewer: React.FC<{
+  item: MediaItem;
+  tint: string;
+  onClose: () => void;
+}> = ({ item, tint, onClose }) => {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const scaleRef = useRef(1);
+  const panRef = useRef({ x: 0, y: 0 });
+  const dragRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+  const pinchRef = useRef<{ distance: number; scale: number } | null>(null);
+  const gestureScale = useRef(1);
+  const closeHandler = useRef(onClose);
+  closeHandler.current = onClose;
+  const [scale, setScale] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const src = viewerSrc(item.src);
+
+  const applyView = (nextScale: number, nextPan: { x: number; y: number }) => {
+    const frame = frameRef.current;
+    const limited = clamp(nextScale, 1, 4);
+    let x = nextPan.x;
+    let y = nextPan.y;
+    if (frame && limited > 1) {
+      const maxX = (frame.clientWidth * (limited - 1)) / 2;
+      const maxY = (frame.clientHeight * (limited - 1)) / 2;
+      x = clamp(x, -maxX, maxX);
+      y = clamp(y, -maxY, maxY);
+    } else {
+      x = 0;
+      y = 0;
+    }
+    scaleRef.current = limited;
+    panRef.current = { x, y };
+    setScale(limited);
+    setPan({ x, y });
+  };
+
+  const zoomAt = (nextScale: number, clientX: number, clientY: number) => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    const rect = frame.getBoundingClientRect();
+    const cx = clientX - rect.left - rect.width / 2;
+    const cy = clientY - rect.top - rect.height / 2;
+    const current = scaleRef.current;
+    const limited = clamp(nextScale, 1, 4);
+    const ratio = limited / current;
+    applyView(limited, {
+      x: cx - (cx - panRef.current.x) * ratio,
+      y: cy - (cy - panRef.current.y) * ratio,
+    });
+  };
+
+  useEffect(() => {
+    const scrollY = window.scrollY;
+    const { overflow, position, top, width } = document.body.style;
+    document.body.style.overflow = 'hidden';
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.width = '100%';
+    closeRef.current?.focus();
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeHandler.current();
+        return;
+      }
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+      const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button'));
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    const frame = frameRef.current;
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const direction = event.deltaY > 0 ? -1 : 1;
+      const step = event.ctrlKey ? 0.08 : 0.18;
+      zoomAt(scaleRef.current + direction * step * Math.min(3, Math.abs(event.deltaY) / 40 + 0.6), event.clientX, event.clientY);
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      if (event.touches.length === 2) {
+        event.preventDefault();
+        const [a, b] = [event.touches[0], event.touches[1]];
+        const distance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+        const midX = (a.clientX + b.clientX) / 2;
+        const midY = (a.clientY + b.clientY) / 2;
+        if (!pinchRef.current) {
+          pinchRef.current = { distance, scale: scaleRef.current };
+          return;
+        }
+        zoomAt(pinchRef.current.scale * (distance / pinchRef.current.distance), midX, midY);
+      } else if (event.touches.length === 1 && scaleRef.current > 1 && dragRef.current) {
+        event.preventDefault();
+        const touch = event.touches[0];
+        applyView(scaleRef.current, {
+          x: dragRef.current.panX + (touch.clientX - dragRef.current.x),
+          y: dragRef.current.panY + (touch.clientY - dragRef.current.y),
+        });
+      } else {
+        event.preventDefault();
+      }
+    };
+    const onTouchStart = (event: TouchEvent) => {
+      if (event.touches.length === 2) {
+        const [a, b] = [event.touches[0], event.touches[1]];
+        pinchRef.current = {
+          distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+          scale: scaleRef.current,
+        };
+        dragRef.current = null;
+      } else if (event.touches.length === 1 && scaleRef.current > 1) {
+        const touch = event.touches[0];
+        dragRef.current = { x: touch.clientX, y: touch.clientY, panX: panRef.current.x, panY: panRef.current.y };
+      }
+    };
+    const onTouchEnd = () => {
+      pinchRef.current = null;
+      dragRef.current = null;
+    };
+    const onGestureStart = (event: Event) => {
+      event.preventDefault();
+      gestureScale.current = scaleRef.current;
+    };
+    const onGesture = (event: Event) => {
+      event.preventDefault();
+      const gesture = event as Event & { scale?: number; clientX?: number; clientY?: number };
+      if (!gesture.scale) return;
+      const rect = frame?.getBoundingClientRect();
+      zoomAt(
+        gestureScale.current * gesture.scale,
+        gesture.clientX ?? (rect ? rect.left + rect.width / 2 : 0),
+        gesture.clientY ?? (rect ? rect.top + rect.height / 2 : 0)
+      );
+    };
+
+    window.addEventListener('keydown', onKey);
+    frame?.addEventListener('wheel', onWheel, { passive: false });
+    frame?.addEventListener('touchstart', onTouchStart, { passive: false });
+    frame?.addEventListener('touchmove', onTouchMove, { passive: false });
+    frame?.addEventListener('touchend', onTouchEnd);
+    frame?.addEventListener('gesturestart', onGestureStart);
+    frame?.addEventListener('gesturechange', onGesture as EventListener);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      frame?.removeEventListener('wheel', onWheel);
+      frame?.removeEventListener('touchstart', onTouchStart);
+      frame?.removeEventListener('touchmove', onTouchMove);
+      frame?.removeEventListener('touchend', onTouchEnd);
+      frame?.removeEventListener('gesturestart', onGestureStart);
+      frame?.removeEventListener('gesturechange', onGesture as EventListener);
+      document.body.style.overflow = overflow;
+      document.body.style.position = position;
+      document.body.style.top = top;
+      document.body.style.width = width;
+      window.scrollTo({ top: scrollY, left: 0, behavior: 'instant' });
+    };
+  }, []);
+
+  return (
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={item.alt}
+      className="fixed inset-0 z-[70] flex items-center justify-center"
+      onClick={onClose}
+    >
+      <div aria-hidden className="absolute inset-0 overflow-hidden">
+        <img src={item.src} alt="" className="absolute inset-0 h-full w-full scale-125 object-cover blur-[48px] opacity-55" />
+      </div>
+      <div
+        aria-hidden
+        className="absolute inset-0 backdrop-blur-2xl"
         style={{
-          filter: focused ? 'none' : 'blur(1.5px)',
-          opacity: focused ? 1 : 0.94,
+          WebkitBackdropFilter: 'blur(40px)',
+          backdropFilter: 'blur(40px)',
+          background: `linear-gradient(160deg, rgba(${tint}, 0.28) 0%, rgba(20, 20, 22, 0.62) 55%, rgba(10, 10, 10, 0.78) 100%)`,
         }}
       />
+      <div
+        ref={frameRef}
+        className="relative z-10 overflow-hidden"
+        style={{
+          width: 'min(92vw, calc((100vh - 4rem) * 4 / 5))',
+          aspectRatio: '4 / 5',
+          borderRadius: 8,
+          touchAction: 'none',
+          cursor: scale > 1 ? 'grab' : 'zoom-in',
+        }}
+        onClick={(event) => event.stopPropagation()}
+        onPointerDown={(event) => {
+          if (scaleRef.current <= 1 || event.pointerType === 'touch') return;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          dragRef.current = { x: event.clientX, y: event.clientY, panX: panRef.current.x, panY: panRef.current.y };
+        }}
+        onPointerMove={(event) => {
+          if (!dragRef.current || event.pointerType === 'touch') return;
+          applyView(scaleRef.current, {
+            x: dragRef.current.panX + (event.clientX - dragRef.current.x),
+            y: dragRef.current.panY + (event.clientY - dragRef.current.y),
+          });
+        }}
+        onPointerUp={() => {
+          dragRef.current = null;
+        }}
+      >
+        <img
+          src={src}
+          alt={item.alt}
+          draggable={false}
+          className="h-full w-full object-cover"
+          style={{
+            transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})`,
+            transformOrigin: 'center center',
+          }}
+        />
+        <button
+          ref={closeRef}
+          type="button"
+          aria-label="Close"
+          className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center text-[22px] leading-none text-[#8A8A8A] hover:text-[#C8C8C8]"
+          onClick={onClose}
+        >
+          ×
+        </button>
+      </div>
     </div>
   );
 };
@@ -123,6 +384,8 @@ const Jacket02: React.FC = () => {
   const [activeRow, setActiveRow] = useState(0);
   const [selectedColor, setSelectedColor] = useState(0);
   const [previewColor, setPreviewColor] = useState<number | null>(null);
+  const [viewer, setViewer] = useState<MediaItem | null>(null);
+  const viewerTrigger = useRef<HTMLButtonElement | null>(null);
   const shownColor = previewColor ?? selectedColor;
   const color = colorways[shownColor];
   const rows: GalleryRow[] = [
@@ -230,6 +493,10 @@ const Jacket02: React.FC = () => {
                 focused={Math.floor(i / 2) === activeRow}
                 onVisible={report(i)}
                 frameRef={i === 0 ? firstPhotoRef : undefined}
+                onOpen={(item, trigger) => {
+                  viewerTrigger.current = trigger;
+                  setViewer(item);
+                }}
               />
             ))}
           </div>
@@ -320,6 +587,16 @@ const Jacket02: React.FC = () => {
           </div>
         </section>
       </div>
+      {viewer && (
+        <ImageViewer
+          item={viewer}
+          tint={tint}
+          onClose={() => {
+            setViewer(null);
+            viewerTrigger.current?.focus({ preventScroll: true });
+          }}
+        />
+      )}
     </Layout>
   );
 };
