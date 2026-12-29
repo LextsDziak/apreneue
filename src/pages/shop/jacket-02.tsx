@@ -318,15 +318,15 @@ const ImageViewer: React.FC<{
       onClick={onClose}
     >
       <div aria-hidden className="absolute inset-0 overflow-hidden">
-        <img src={item.src} alt="" className="absolute inset-0 h-full w-full scale-125 object-cover blur-[48px] opacity-55" />
+        <img src={item.src} alt="" className="absolute inset-0 h-full w-full scale-125 object-cover blur-[18px] opacity-20" />
       </div>
       <div
         aria-hidden
-        className="absolute inset-0 backdrop-blur-2xl"
+        className="absolute inset-0"
         style={{
-          WebkitBackdropFilter: 'blur(40px)',
-          backdropFilter: 'blur(40px)',
-          background: `linear-gradient(160deg, rgba(${tint}, 0.28) 0%, rgba(20, 20, 22, 0.62) 55%, rgba(10, 10, 10, 0.78) 100%)`,
+          WebkitBackdropFilter: 'blur(18px)',
+          backdropFilter: 'blur(18px)',
+          background: `linear-gradient(160deg, rgba(${tint}, 0.12) 0%, rgba(20, 20, 22, 0.22) 55%, rgba(10, 10, 10, 0.32) 100%)`,
         }}
       />
       <div
