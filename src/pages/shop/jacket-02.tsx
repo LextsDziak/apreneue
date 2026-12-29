@@ -5,23 +5,68 @@ import Layout from '../../components/Layout';
 
 const description = 'A waterproof jacket built for the city and ready to explore beyond it.';
 
-// Left column, top to bottom. still: image used for the panel's blurred backdrop.
-// tint: the panel's glass color while this piece is centered.
-const media: MediaItem[] = [
-  { src: '/images/jacket02-02-try-on-2.jpg', alt: 'Jacket 02, try-on', tint: '120, 96, 78', still: '/images/jacket02-02-try-on-2.jpg' },
-  { src: '/images/jacket02-01-jacket-02-main.jpg', alt: 'Jacket 02', tint: '150, 156, 162', still: '/images/jacket02-01-jacket-02-main.jpg' },
-  { src: '/images/jacket02-03-embossed-logo-on-zipper-2.jpg', alt: 'Jacket 02, zipper', tint: '92, 98, 104', still: '/images/jacket02-03-embossed-logo-on-zipper-2.jpg' },
-  { src: '/images/jacket02-04-macro-pleat-seam-stitching.jpg', alt: 'Jacket 02, seam', tint: '128, 134, 140', still: '/images/jacket02-04-macro-pleat-seam-stitching.jpg' },
+type Colorway = {
+  id: string;
+  name: string;
+  hex: string;
+  src: string;
+  alt: string;
+  tint: string;
+};
+
+// Slate is the default. Off-white keeps the earlier try-on photo.
+const colorways: Colorway[] = [
+  {
+    id: 'slate',
+    name: 'Slate gray',
+    hex: '#595E67',
+    src: '/images/jacket02-05-try-on-3.jpg',
+    alt: 'Jacket 02 in slate gray',
+    tint: '112, 116, 122',
+  },
+  {
+    id: 'off-white',
+    name: 'Off-white',
+    hex: '#C5C1BC',
+    src: '/images/jacket02-02-try-on-2.jpg',
+    alt: 'Jacket 02 in off-white',
+    tint: '120, 96, 78',
+  },
 ];
 
-type MediaItem = { src: string; alt: string; tint: string; still: string };
+type MediaItem = { id: string; src: string; alt: string; tint: string; still: string };
+
+const restMedia: MediaItem[] = [
+  {
+    id: 'main',
+    src: '/images/jacket02-01-jacket-02-main.jpg',
+    alt: 'Jacket 02',
+    tint: '150, 156, 162',
+    still: '/images/jacket02-01-jacket-02-main.jpg',
+  },
+  {
+    id: 'zipper',
+    src: '/images/jacket02-03-embossed-logo-on-zipper-2.jpg',
+    alt: 'Jacket 02, zipper',
+    tint: '92, 98, 104',
+    still: '/images/jacket02-03-embossed-logo-on-zipper-2.jpg',
+  },
+  {
+    id: 'seam',
+    src: '/images/jacket02-04-macro-pleat-seam-stitching.jpg',
+    alt: 'Jacket 02, seam',
+    tint: '128, 134, 140',
+    still: '/images/jacket02-04-macro-pleat-seam-stitching.jpg',
+  },
+];
 
 // The photo with the most area in view stays sharp. Neighbors get only a light blur.
-const ScrollMedia: React.FC<{ item: MediaItem; focused: boolean; onVisible?: (area: number) => void }> = ({
-  item,
-  focused,
-  onVisible,
-}) => {
+const ScrollMedia: React.FC<{
+  item: MediaItem;
+  focused: boolean;
+  onVisible?: (area: number) => void;
+  frameRef?: React.Ref<HTMLDivElement>;
+}> = ({ item, focused, onVisible, frameRef }) => {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -43,8 +88,14 @@ const ScrollMedia: React.FC<{ item: MediaItem; focused: boolean; onVisible?: (ar
     };
   }, [onVisible]);
 
+  const setRefs = (node: HTMLDivElement | null) => {
+    (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
+    if (typeof frameRef === 'function') frameRef(node);
+    else if (frameRef) (frameRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
+  };
+
   return (
-    <div ref={ref} className="flex justify-center bg-[#0A0A0A]">
+    <div ref={setRefs} className="flex justify-center bg-[#0A0A0A]">
       <img
         src={item.src}
         alt={item.alt}
@@ -60,7 +111,24 @@ const ScrollMedia: React.FC<{ item: MediaItem; focused: boolean; onVisible?: (ar
 
 const Jacket02: React.FC = () => {
   const [active, setActive] = useState(0);
-  const visible = useRef<number[]>(media.map(() => 0));
+  const [selectedColor, setSelectedColor] = useState(0);
+  const [previewColor, setPreviewColor] = useState<number | null>(null);
+  const shownColor = previewColor ?? selectedColor;
+  const color = colorways[shownColor];
+  const media: MediaItem[] = [
+    { id: 'try-on', src: color.src, alt: color.alt, tint: color.tint, still: color.src },
+    ...restMedia,
+  ];
+  const visible = useRef<number[]>([0, 0, 0, 0]);
+  const firstPhotoRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    colorways.forEach((way) => {
+      const img = new Image();
+      img.src = way.src;
+    });
+  }, []);
+
   const report = (i: number) => (area: number) => {
     visible.current[i] = area;
     let best = 0;
@@ -69,6 +137,21 @@ const Jacket02: React.FC = () => {
     });
     setActive((a) => (a === best ? a : best));
   };
+
+  const revealFirstPhoto = () => {
+    const el = firstPhotoRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const header = 48;
+    const stickyBar = window.innerWidth < 768 ? 72 : 0;
+    const inset = header + stickyBar;
+    const visibleHeight = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, inset));
+    const mostlyInView = visibleHeight >= rect.height * 0.45 && rect.top < window.innerHeight * 0.55;
+    if (mostlyInView) return;
+    const top = window.scrollY + rect.top - inset;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  };
+
   const tint = media[active].tint;
 
   return (
@@ -76,6 +159,9 @@ const Jacket02: React.FC = () => {
       <Head>
         <title>Jacket 02 — APRENEUE</title>
         <meta name="description" content={description} />
+        {colorways.map((way) => (
+          <link key={way.src} rel="preload" as="image" href={way.src} />
+        ))}
       </Head>
 
       <div className="min-h-screen bg-[#0A0A0A] text-[#E5E5E5]">
@@ -109,7 +195,13 @@ const Jacket02: React.FC = () => {
         <section className="grid grid-cols-[minmax(0,1fr)] gap-[1px] md:grid-cols-[minmax(0,1fr)_460px] border-t border-[#1A1A1A]">
           <div className="min-w-0 flex flex-col gap-[1px] bg-[#1A1A1A]">
             {media.map((m, i) => (
-              <ScrollMedia key={m.src} item={m} focused={i === active} onVisible={report(i)} />
+              <ScrollMedia
+                key={m.id}
+                item={m}
+                focused={i === active}
+                onVisible={report(i)}
+                frameRef={i === 0 ? firstPhotoRef : undefined}
+              />
             ))}
           </div>
 
@@ -118,7 +210,7 @@ const Jacket02: React.FC = () => {
               <div aria-hidden className="absolute inset-0">
                 {media.map((m, i) => (
                   <img
-                    key={m.still + i}
+                    key={m.id}
                     src={m.still}
                     alt=""
                     className="absolute inset-0 w-full h-full object-cover scale-125 blur-[48px] transition-opacity duration-1000 ease-out"
@@ -143,6 +235,49 @@ const Jacket02: React.FC = () => {
                 </div>
 
                 <p className="text-muted-sm leading-[1.6] text-white/75">{description}</p>
+
+                <div
+                  role="radiogroup"
+                  aria-label="Jacket color"
+                  className="flex items-center gap-3"
+                  onMouseLeave={() => setPreviewColor(null)}
+                >
+                  {colorways.map((way, i) => {
+                    const selected = i === selectedColor;
+                    return (
+                      <button
+                        key={way.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        aria-label={way.name}
+                        className={`h-7 w-7 rounded-full border transition-[box-shadow,border-color] ${
+                          selected
+                            ? 'border-white shadow-[0_0_0_1px_#0A0A0A,0_0_0_2px_#E5E5E5]'
+                            : 'border-white/25 hover:border-white/70'
+                        }`}
+                        style={{ backgroundColor: way.hex }}
+                        onMouseEnter={() => {
+                          setPreviewColor(i);
+                          revealFirstPhoto();
+                        }}
+                        onFocus={() => {
+                          setPreviewColor(i);
+                          revealFirstPhoto();
+                        }}
+                        onBlur={() => setPreviewColor(null)}
+                        onClick={() => {
+                          setSelectedColor(i);
+                          setPreviewColor(null);
+                          revealFirstPhoto();
+                        }}
+                      />
+                    );
+                  })}
+                  <span className="text-muted-xs uppercase tracking-[0.15em] text-white/55">
+                    {colorways[selectedColor].name}
+                  </span>
+                </div>
 
                 <button
                   type="button"
