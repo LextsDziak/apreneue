@@ -86,6 +86,11 @@ a {
   object-fit: cover;
 }
 
+/* Shop product tiles are 4:5. Homepage tiles keep the shared 3:4 frame. */
+.shop-product-tile {
+  aspect-ratio: 4 / 5;
+}
+
 .product-info {
   padding: 8px 0;
 }
